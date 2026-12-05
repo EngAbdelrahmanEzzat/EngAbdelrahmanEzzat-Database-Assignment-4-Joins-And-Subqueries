@@ -349,11 +349,22 @@ INNER JOIN academic.Departments AS d ON d.Id = ca.DepartmentId
 GROUP BY d.Id, d.Name
 ORDER BY AVG(ca.CourseAvg) DESC,
          d.Name ASC;
+--Task 20
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT DISTINCT s.Id, s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e ON e.StudentId = s.Id
 
 
 
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
 
-
+SELECT s.Id, s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (SELECT 1 FROM delivery.Enrollments AS e WHERE e.StudentId = s.Id);
 
 
 
