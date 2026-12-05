@@ -1,4 +1,3 @@
-
 -- Task 01
 SELECT
     c.Code AS Code,
@@ -266,3 +265,95 @@ WHERE c.IsActive = 1
   )
 ORDER BY c.Price DESC,
          c.Code ASC;
+
+
+--Task 16
+SELECT
+    c1.Code          AS Code,
+    c1.Title         AS Course,
+    c1.CreditHours   AS CreditHours,
+    c1.Price         AS Price
+FROM academic.Courses AS c1
+WHERE c1.IsActive = 1
+  AND c1.CreditHours IN
+  (
+      SELECT DISTINCT TOP (2) c2.CreditHours
+      FROM academic.Courses AS c2
+      WHERE c2.IsActive = 1
+      ORDER BY c2.CreditHours DESC
+  )
+ORDER BY c1.CreditHours DESC,
+         c1.Price DESC,
+         c1.Code ASC;
+-- Task 17
+SELECT
+    c1.Code  AS Code,
+    c1.Title AS Course,
+    c1.CreditHours AS CreditHours,
+    c1.Price AS Price
+FROM academic.Courses AS c1
+WHERE c1.IsActive = 1
+  AND c1.Price =
+  (
+      SELECT MAX(c2.Price)
+      FROM academic.Courses AS c2
+      WHERE c2.IsActive = 1
+        AND c2.Price <
+        (
+            SELECT MAX(c3.Price)
+            FROM academic.Courses AS c3
+            WHERE c3.IsActive = 1
+        )
+  )
+ORDER BY c1.CreditHours DESC,
+         c1.Title ASC,
+         c1.Code ASC;
+-- Task 18
+SELECT
+    d.Name AS Department,
+    c.Code AS Code,
+    c.Title AS Course,
+    c.Price AS Price
+FROM academic.Courses AS c
+INNER JOIN academic.Departments AS d ON d.Id = c.DepartmentId
+WHERE c.IsActive = 1
+  AND c.Price =
+  (
+      SELECT MAX(c2.Price)
+      FROM academic.Courses AS c2
+      WHERE c2.IsActive = 1
+       AND c2.DepartmentId = c.DepartmentId
+  )
+ORDER BY d.Name ASC,
+         c.Title ASC,
+         c.Code ASC;
+
+--Task 19
+SELECT
+    d.Name AS Department,
+    COUNT(*) AS GradedCourses,
+    AVG(ca.CourseAvg)  AS DepartmentAverage
+FROM
+(
+    SELECT
+        c.Id AS CourseId,
+        c.DepartmentId AS DepartmentId,
+        AVG(e.FinalScore) AS CourseAvg
+    FROM delivery.Enrollments AS e
+    INNER JOIN delivery.Sections AS s ON s.Id = e.SectionId
+    INNER JOIN academic.Courses AS c ON c.Id = s.CourseId
+    WHERE e.FinalScore IS NOT NULL
+    GROUP BY c.Id, c.DepartmentId
+) AS ca
+INNER JOIN academic.Departments AS d ON d.Id = ca.DepartmentId
+GROUP BY d.Id, d.Name
+ORDER BY AVG(ca.CourseAvg) DESC,
+         d.Name ASC;
+
+
+
+
+
+
+
+
